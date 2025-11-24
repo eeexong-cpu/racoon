@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>너구리 사과 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b, #334155, #1e293b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        /* 로그인 화면 */
+        .login-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .raccoon-emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .login-header h1 {
+            font-size: 32px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #64748b;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .error-message {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-preview {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .leaderboard-preview h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-item .rank {
+            font-weight: bold;
+            color: #64748b;
+            width: 30px;
+        }
+
+        .leaderboard-item .score {
+            font-weight: 600;
+            color: #3b82f6;
+        }
+
+        /* 게임 화면 */
+        .game-screen {
+            display: none;
+        }
+
+        .game-header {
+            background: #0f172a;
+            color: white;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .hearts {
+            display: flex;
+            gap: 4px;
+            font-size: 20px;
+        }
+
+        .game-board-container {
+            background: #92400e;
+            padding: 8px;
+            border-left: 8px solid #92400e;
+            border-right: 8px solid #92400e;
+            border-bottom: 8px solid #92400e;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            background: #84cc16;
+            aspect-ratio: 1/1;
+            gap: 0;
+        }
+
+        .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(12px, 2vw, 24px);
+        }
+
+        .cell.wall {
+            background: #78350f;
+        }
+
+        .cell.empty {
+            background: #a3e635;
+        }
+
+        .game-footer {
+            background: #0f172a;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-secondary {
+            background: #475569;
+            color: white;
+            padding: 14px 30px;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        /* 게임오버 화면 */
+        .gameover-screen {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .gameover-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .gameover-emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .gameover-header h1 {
+            font-size: 36px;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .final-score {
+            background: #dbeafe;
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .full-leaderboard {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 30px;
+        }
+
+        .full-leaderboard h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-full-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-full-item.highlight {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .player-info .rank {
+            font-weight: bold;
+            font-size: 18px;
+            width: 30px;
+            color: #64748b;
+        }
+
+        .player-info .rank.top {
+            color: #eab308;
+        }
+
+        .player-details .name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .player-details .student-id {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .score-info .score {
+            font-weight: bold;
+            color: #3b82f6;
+            font-size: 18px;
+        }
+
+        .score-info .level {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .gameover-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .show {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 로그인 화면 -->
+        <div id="loginScreen" class="login-screen">
+            <div class="login-header">
+                <div class="raccoon-emoji">🦝</div>
+                <h1>너구리 사과 게임</h1>
+                <p>압정을 피해 사과를 모두 획득하세요!</p>
+            </div>
+
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <div class="input-group">
+                <label for="userName">이름</label>
+                <input type="text" id="userName" placeholder="홍길동">
+            </div>
+
+            <div class="input-group">
+                <label for="studentId">학번</label>
+                <input type="text" id="studentId" placeholder="2024001234">
+            </div>
+
+            <button class="btn btn-primary" onclick="handleLogin()">게임 시작</button>
+
+            <div id="leaderboardPreview" class="leaderboard-preview hidden">
+                <h3>⭐ TOP 5 순위</h3>
+                <div id="topLeaderboard"></div>
+            </div>
+        </div>
+
+        <!-- 게임 화면 -->
+        <div id="gameScreen" class="game-screen">
+            <div class="game-header">
+                <div class="game-stats">
+                    <div class="stat-item">
+                        ⭐ 레벨: <span id="levelDisplay">1</span>
+                    </div>
+                    <div class="stat-item">
+                        🏆 점수: <span id="scoreDisplay">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="hearts" id="heartsDisplay"></div>
+                    </div>
+                    <div class="stat-item">
+                        🍎 남은 과일: <span id="applesDisplay">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-board-container">
+                <div id="gameBoard" class="game-board"></div>
+            </div>
+
+            <div class="game-footer">
+                ⬛ 화살표 키로 너구리를 움직이세요!
+            </div>
+
+            <div class="game-controls">
+                <button class="btn btn-danger" onclick="handleGameOver()">게임 종료</button>
+                <button class="btn btn-secondary" onclick="handleLogout()">로그아웃</button>
+            </div>
+        </div>
+
+        <!-- 게임오버 화면 -->
+        <div id="gameoverScreen" class="gameover-screen">
+            <div class="gameover-header">
+                <div class="gameover-emoji">😢</div>
+                <h1>게임 오버!</h1>
+                <div class="final-score"><span id="finalScore">0</span>점</div>
+                <p style="color: #64748b; margin-top: 10px;">레벨 <span id="finalLevel">1</span>까지 도달</p>
+                <p id="rankDisplay" style="color: #64748b; margin-top: 5px;"></p>
+            </div>
+
+            <div class="full-leaderboard">
+                <h3>🏆 전체 순위표</h3>
+                <div id="fullLeaderboard"></div>
+            </div>
+
+            <div class="gameover-buttons">
+                <button class="btn btn-success" onclick="handleRestart()">다시 하기</button>
+                <button class="btn btn-secondary" onclick="handleLogout()">로그아웃</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 게임 상태
+        let gameState = 'login';
+        let level = 1;
+        let score = 0;
+        let lives = 3;
+        let playerPos = { x: 1, y: 7 };
+        let grid = [];
+        let apples = [];
+        let tacks = [];
+        let userName = '';
+        let studentId = '';
+
+        // 게임 초기화
+        function initializeGame(currentLevel) {
+            const gridSize = 14;
+            grid = Array(gridSize).fill(null).map(() => Array(gridSize).fill('empty'));
+
+            // 테두리를 벽으로 설정
+            for (let i = 0; i < gridSize; i++) {
+                grid[0][i] = 'wall';
+                grid[gridSize - 1][i] = 'wall';
+                grid[i][0] = 'wall';
+                grid[i][gridSize - 1] = 'wall';
+            }
+
+            // 압정 생성
+            const tackCount = 8 + (currentLevel * 2);
+            tacks = [];
+            for (let i = 0; i < tackCount; i++) {
+                let x, y;
+                do {
+                    x = Math.floor(Math.random() * 12) + 1;
+                    y = Math.floor(Math.random() * 12) + 1;
+                } while (
+                    grid[y][x] !== 'empty' ||
+                    (x === 1 && y === 7) ||
+                    tacks.some(t => t.x === x && t.y === y)
+                );
+                tacks.push({ x, y });
+                grid[y][x] = 'tack';
+            }
+
+            // 사과 생성
+            const appleCount = 2 + Math.floor(currentLevel / 2);
+            apples = [];
+            for (let i = 0; i < appleCount; i++) {
+                let x, y;
+                do {
+                    x = Math.floor(Math.random() * 12) + 1;
+                    y = Math.floor(Math.random() * 12) + 1;
+                } while (
+                    grid[y][x] !== 'empty' ||
+                    (x === 1 && y === 7) ||
+                    apples.some(a => a.x === x && a.y === y)
+                );
+                apples.push({ x, y });
+                grid[y][x] = 'apple';
+            }
+
+            playerPos = { x: 1, y: 7 };
+            renderGame();
+        }
+
+        // 게임 렌더링
+        function renderGame() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+
+            for (let y = 0; y < 14; y++) {
+                for (let x = 0; x < 14; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell ' + grid[y][x];
+
+                    const isPlayer = playerPos.x === x && playerPos.y === y;
+                    const isApple = apples.some(a => a.x === x && a.y === y);
+                    const isTack = tacks.some(t => t.x === x && t.y === y);
+
+                    if (isPlayer) {
+                        cell.textContent = '🦝';
+                    } else if (isApple) {
+                        cell.textContent = '🍎';
+                    } else if (isTack) {
+                        cell.textContent = '📍';
+                    }
+
+                    gameBoard.appendChild(cell);
+                }
+            }
+
+            updateDisplay();
+        }
+
+        // 화면 업데이트
+        function updateDisplay() {
+            document.getElementById('levelDisplay').textContent = level;
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('applesDisplay').textContent = apples.length;
+
+            const heartsDisplay = document.getElementById('heartsDisplay');
+            heartsDisplay.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                heartsDisplay.innerHTML += i < lives ? '❤️' : '🖤';
+            }
+        }
+
+        // 키보드 입력
+        document.addEventListener('keydown', (e) => {
+            if (gameState !== 'playing') return;
+
+            let newX = playerPos.x;
+            let newY = playerPos.y;
+
+            switch (e.key) {
+                case 'ArrowUp':
+                    newY -= 1;
+                    e.preventDefault();
+                    break;
+                case 'ArrowDown':
+                    newY += 1;
+                    e.preventDefault();
+                    break;
+                case 'ArrowLeft':
+                    newX -= 1;
+                    e.preventDefault();
+                    break;
+                case 'ArrowRight':
+                    newX += 1;
+                    e.preventDefault();
+                    break;
+                default:
+                    return;
+            }
+
+            if (grid[newY] && grid[newY][newX] === 'wall') return;
+
+            // 압정 체크
+            const hitTack = tacks.find(t => t.x === newX && t.y === newY);
+            if (hitTack) {
+                lives--;
+                if (lives <= 0) {
+                    handleGameOver();
+                    return;
+                }
+            }
+
+            // 사과 체크
+            const appleIndex = apples.findIndex(a => a.x === newX && a.y === newY);
+            if (appleIndex !== -1) {
+                apples.splice(appleIndex, 1);
+                score += 100;
+
+                if (apples.length === 0) {
+                    level++;
+                    score += 100 + (level * 50);
+                    lives = 3;
+                    initializeGame(level);
+                    return;
+                }
+            }
+
+            playerPos = { x: newX, y: newY };
+            renderGame();
+        });
+
+        // 로그인
+        function handleLogin() {
+            userName = document.getElementById('userName').value.trim();
+            studentId = document.getElementById('studentId').value.trim();
+
+            if (!userName || !studentId) {
+                showError('이름과 학번을 모두 입력해주세요.');
+                return;
+            }
+
+            localStorage.setItem('gameUser', JSON.stringify({ userName, studentId }));
+
+            gameState = 'playing';
+            level = 1;
+            score = 0;
+            lives = 3;
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('gameScreen').style.display = 'block';
+
+            initializeGame(1);
+        }
+
+        // 에러 메시지 표시
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 3000);
+        }
+
+        // 게임 오버
+        function handleGameOver() {
+            gameState = 'gameover';
+            saveGameResult();
+
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameoverScreen').classList.remove('hidden');
+            document.getElementById('gameoverScreen').style.display = 'block';
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalLevel').textContent = level;
+
+            displayFullLeaderboard();
+        }
+
+        // 게임 결과 저장
+        function saveGameResult() {
+            const result = {
+                userName,
+                studentId,
+                score,
+                level,
+                timestamp: Date.now()
+            };
+
+            let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            leaderboard.push(result);
+            leaderboard.sort((a, b) => b.score - a.score);
+            localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+        }
+
+        // 순위표 표시
+        function displayFullLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]')
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 10);
+
+            const container = document.getElementById('fullLeaderboard');
+            container.innerHTML = '';
+
+            const userRank = leaderboard.findIndex(e => 
+                e.userName === userName && e.score === score
+            ) + 1;
+
+            if (userRank > 0) {
+                document.getElementById('rankDisplay').textContent = 
+                    `현재 순위: ${userRank}위`;
+            }
+
+            leaderboard.forEach((entry, idx) => {
+                const isCurrentUser = entry.userName === userName && entry.score === score;
+                const item = document.createElement('div');
+                item.className = 'leaderboard-full-item' + (isCurrentUser ? ' highlight' : '');
+
+                item.innerHTML = `
+                    <div class="player-info">
+                        <div class="rank ${idx < 3 ? 'top' : ''}">${idx + 1}</div>
+                        <div class="player-details">
+                            <div class="name">${entry.userName}</div>
+                            <div class="student-id">${entry.studentId}</div>
+                        </div>
+                    </div>
+                    <div class="score-info">
+                        <div class="score">${entry.score}점</div>
+                        <div class="level">Lv.${entry.level}</div>
+                    </div>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        // 게임 재시작
+        function handleRestart() {
+            gameState = 'playing';
+            level = 1;
+            score = 0;
+            lives = 3;
+
+            document.getElementById('gameoverScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+
+            initializeGame(1);
+        }
+
+        // 로그아웃
+        function handleLogout() {
+            userName = '';
+            studentId = '';
+            localStorage.removeItem('gameUser');
+
+            gameState = 'login';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameoverScreen').style.display = 'none';
+            document.getElementById('loginScreen').classList.remove('hidden');
+
+            document.getElementById('userName').value = '';
+            document.getElementById('studentId').value = '';
+
+            loadLeaderboardPreview();
+        }
+
+        // 순위 미리보기
+        function loadLeaderboardPreview() {
+            const leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]')
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 5);
+
+            if (leaderboard.length > 0) {
+                const preview = document.getElementById('leaderboardPreview');
+                const container = document.getElementById('topLeaderboard');
+                preview.classList.remove('hidden');
+
+                container.innerHTML = '';
+                leaderboard.forEach((entry, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'leaderboard-item';
+                    item.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="rank">${idx + 1}</span>
+                            <span style="font-size: 14px;">${entry.userName}</span>
+                        </div>
+                        <span class="score">${entry.score}점</span>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+        }
+
+        // 초기 로드
+        window.addEventListener('load', () => {
+            const stored = localStorage.getItem('gameUser');
+            if (stored) {
+                const user = JSON.parse(stored);
+                userName = user.userName;
+                studentId = user.studentId;
+            }
+            loadLeaderboardPreview();
+        });
+    </script>
+</body>
+</html>
